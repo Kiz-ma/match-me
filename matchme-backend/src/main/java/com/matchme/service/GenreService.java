@@ -19,7 +19,6 @@ public class GenreService {
     }
 
 
-    // Troll :)
     public Map<String, Object> getGenreList() {
         String url = config.getApiUrl("genre/movie/list");
         return restTemplate.getForObject(url, Map.class);
