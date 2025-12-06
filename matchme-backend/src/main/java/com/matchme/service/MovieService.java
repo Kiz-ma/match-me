@@ -27,4 +27,14 @@ public class MovieService {
         String url = config.getApiUrl("movie/" + id);
         return restTemplate.getForObject(url, Map.class);
     }
+
+    public Map<String, Object> getGenreList() {
+        String url = config.getApiUrl("genre/movie/list");
+        return restTemplate.getForObject(url, Map.class);
+    }
+
+    public Map<String, Object> getActorDetails(long id) {
+        String url = config.getApiUrl("person/" + id);
+        return restTemplate.getForObject(url, Map.class);
+    }
 }

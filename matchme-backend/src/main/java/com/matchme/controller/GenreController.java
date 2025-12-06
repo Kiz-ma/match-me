@@ -1,6 +1,5 @@
 package com.matchme.controller;
 
-import com.matchme.service.GenreService;
 import com.matchme.service.MovieService;
 import org.springframework.web.bind.annotation.*;
 
@@ -10,14 +9,14 @@ import java.util.Map;
 @RequestMapping("/api/genres")
 public class GenreController {
 
-    private final GenreService genreService;
+    private final MovieService movieService;
 
-    public GenreController(GenreService genreService) {
-        this.genreService = genreService;
+    public GenreController(MovieService movieService) {
+        this.movieService = movieService;
     }
 
     @GetMapping()
     public Map<String, Object> getGenreList() {
-        return genreService.getGenreList();
+        return movieService.getGenreList();
     }
 }
