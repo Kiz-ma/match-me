@@ -15,7 +15,7 @@ public class GenreController {
         this.movieService = movieService;
     }
 
-    @GetMapping()// GET request
+    @GetMapping()
     public Map<String, Object> getGenreList() {
         return movieService.getGenreList();
     }
