@@ -15,7 +15,7 @@ public class GenreController {
         this.movieService = movieService;
     }
 
-    @GetMapping() // XDD
+    @GetMapping()
     public Map<String, Object> getGenreList() {
         return movieService.getGenreList();
     }
