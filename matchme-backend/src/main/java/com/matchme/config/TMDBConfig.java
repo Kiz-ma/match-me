@@ -12,3 +12,5 @@ public class TMDBConfig {
         return "https://api.themoviedb.org/3/" + path + "?api_key=" + apiKey;
     }
 }
+
+//67
