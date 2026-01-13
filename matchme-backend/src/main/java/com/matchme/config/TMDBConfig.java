@@ -12,10 +12,3 @@ public class TMDBConfig {
         return "https://api.themoviedb.org/3/" + path + "?api_key=" + apiKey;
     }
 }
-
-//676767676767gagaasasasaaaaaaasdasdasdasdasdasdasdd
-//22/
-//676767676767gagaasasasaaaaaaasdasdasdasdasdasdasdd41111122221
-//676767676767gagaasasasaaaaaaasdasdasdasdasdasdasdd
-//22/
-//676767676767gagaasasasaaaaaaasdasdasdasdasdasdasdd41111122221
