@@ -1,4 +1,12 @@
 /* CRT Monitor Effect */
+@font-face {
+  font-family: 'Sevastopol Interface';
+  src: url('/fonts/Sevastopol-Interface.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+
 .aesthetic-effect-crt {
   position: relative;
   overflow: hidden;
@@ -123,6 +131,13 @@
     0 0 5px rgba(0, 255, 65, 0.8),
     0 0 10px rgba(0, 255, 65, 0.6),
     0 0 20px rgba(0, 255, 65, 0.4);
+}
+
+.alien-glow-red {
+  text-shadow: 
+    0 0 5px rgba(255, 0, 0, 0.8),
+    0 0 10px rgba(255, 0, 0, 0.6),
+    0 0 20px rgba(255, 0, 0, 0.4);
 }
 
 /* VHS tracking distortion */

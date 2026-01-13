@@ -19,6 +19,7 @@ public class UserProfileUpdateDto {
     private String email;
     private String password;
     private String bio;
+    private String profilePictureUrl;
 
     // movie-related preferences
     private List<String> favoriteGenres;

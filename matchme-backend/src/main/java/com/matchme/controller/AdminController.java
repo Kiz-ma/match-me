@@ -7,8 +7,10 @@ import com.matchme.security.PermissionChecker;
 import com.matchme.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
@@ -55,15 +57,17 @@ public class AdminController {
 
     // ADMIN - UPDATE ANY USER
     @CrossOrigin(origins = "http://localhost:3000")
-    @PatchMapping("/{id}")
+    @PatchMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> updateUserAsAdmin(
             @PathVariable Long id,
-            @RequestBody UserProfileUpdateDto dto,
+            @RequestPart("data") UserProfileUpdateDto dto, // Changed to RequestPart
+            @RequestPart(value = "image", required = false) MultipartFile image, // Added file support
             Principal principal) {
 
         requireAdmin(principal);
 
-        User updated = userService.updateUserProfile(id, dto);
+        // Now both methods call the same service signature:
+        User updated = userService.updateUserProfile(id, dto, image);
 
         return ResponseEntity.ok(new UserProfileDto(updated.getUserProfile()));
     }

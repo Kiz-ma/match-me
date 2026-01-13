@@ -1,49 +1,84 @@
-interface loginCredentials {
-    email: string;
-    password: string;
+import axios from "axios";
+
+interface LoginCredentials {
+  email: string;
+  password: string;
 }
 
-interface authResponse {
-    token: string;
-    userId: {
-        id: number;
-        email: string;
-        username: string;
-    };
+interface RegisterData {
+  email: string;
+  username: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
 }
+
+interface AuthResponse {
+  token: string;
+  userId: number; // ← Make sure this is number, not object
+}
+
+const USER_API = "http://localhost:9090/api/users";
+const AUTH_API = "http://localhost:9090/api/auth";
+
+const USE_MOCK = false; // ← Set to false to use real backend
 
 export const authService = {
+  login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
+    if (USE_MOCK) {
+      console.log("🔧 Using mock login");
+      await new Promise((resolve) => setTimeout(resolve, 500));
 
-    login: async (credentials: loginCredentials) : Promise<authResponse> => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+      const mockToken = `mock-jwt-token-${Date.now()}`;
 
-    if (credentials.email && credentials.password) {
-
-        return{
-            token: 'mock-jwt-token-' + Date.now(),
-            userId: {
-                id: 1,
-                email: credentials.email,
-                username: 'Test user',
-            },
-        };
+      return {
+        token: mockToken,
+        userId: 1, // ← Return as number
+      };
     }
-    throw new Error('Invalid credentials');
-},
 
-    setToken: (token: string) => {
-        localStorage.setItem('authToken', token);
-    },
+    // Real login
+    const response = await axios.post(`${AUTH_API}/login`, credentials);
+    console.log("📥 Login response:", response.data);
+    return response.data;
+  },
 
-    getToken: (): string | null => {
-        return localStorage.getItem('authToken');
-    },
+  register: async (data: RegisterData): Promise<void> => {
+    if (USE_MOCK) {
+      console.log("🔧 Using mock register:", data);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return;
+    }
 
-    removeToken: () => {
-        localStorage.removeItem('authToken');
-    },
+    await axios.post(`${USER_API}/register`, data);
+  },
 
-    isAuthenticated: (): boolean => {
-        return !!authService.getToken();
-    },
+  setToken: (token: string) => {
+    localStorage.setItem("authToken", token);
+    axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+  },
+
+  setUserId: (userId: number) => {
+    localStorage.setItem("userId", userId.toString());
+  },
+
+  getUserId: (): number | null => {
+    const userId = localStorage.getItem("user");
+    return userId ? parseInt(userId, 10) : null;
+  },
+
+  getToken: (): string | null => {
+    return localStorage.getItem("authToken");
+  },
+
+  removeToken: () => {
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("user");
+    delete axios.defaults.headers.common["Authorization"];
+  },
+
+  isAuthenticated: (): boolean => {
+    return !!authService.getToken();
+  },
 };

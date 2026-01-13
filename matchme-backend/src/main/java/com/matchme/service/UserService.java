@@ -21,13 +21,18 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.http.MediaType;
 
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 @Service
 public class UserService implements UserDetailsService {
@@ -167,7 +172,37 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public User updateUserProfile(Long id, UserProfileUpdateDto dto) {
+    public User updateUserProfile(Long id, UserProfileUpdateDto dto, MultipartFile imageFile) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        UserProfile profile = getOrCreateUserProfile(user);
+
+        // --- 1. Handle the physical file ---
+        if (imageFile != null && !imageFile.isEmpty()) {
+            try {
+                // Folder where images will live
+                String uploadDir = "user-photos/";
+                Path uploadPath = Paths.get(uploadDir);
+                if (!Files.exists(uploadPath)) Files.createDirectories(uploadPath);
+
+                // Generate randomized filename: UUID + extension
+                String originalName = imageFile.getOriginalFilename();
+                String extension = originalName != null ? originalName.substring(originalName.lastIndexOf(".")) : ".jpg";
+                String randomFilename = UUID.randomUUID().toString() + extension;
+
+                // Save the file to the 'user-photos' directory
+                Path filePath = uploadPath.resolve(randomFilename);
+                Files.copy(imageFile.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+                // Save ONLY the filename string to the database
+                profile.setProfilePictureUrl(randomFilename);
+
+            } catch (IOException e) {
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to save profile picture.");
+            }
+        }
+
         if (dto.getDateOfBirth() != null && dto.getDateOfBirth().isAfter(LocalDate.now())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Date of birth cannot be in the future");
         }
@@ -175,17 +210,12 @@ public class UserService implements UserDetailsService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Username cannot be empty");
         }
 
-
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-
-        UserProfile profile = getOrCreateUserProfile(user);
-
         // --- personal info ---
         if (dto.getFirstName() != null) profile.setFirstName(dto.getFirstName());
         if (dto.getLastName() != null) profile.setLastName(dto.getLastName());
         if (dto.getDateOfBirth() != null) profile.setDateOfBirth(dto.getDateOfBirth());
         if(dto.getBio() != null) profile.setBio(dto.getBio());
+        if (dto.getProfilePictureUrl() != null) profile.setProfilePictureUrl(dto.getProfilePictureUrl());
 
 
         // --- account info ---

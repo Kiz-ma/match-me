@@ -1,25 +1,9 @@
+version: '3.8'
+
 services:
-  backend:
-    build: ./matchme-backend
-    ports:
-      - "9090:9090"
-    environment:
-      SPRING_PROFILES_ACTIVE: docker
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_NAME: matchme
-      DB_USER: postgres
-      DB_PASSWORD: Parool1
-    depends_on:
-      - db
-
-  frontend:
-    build: ./matchme-frontend
-    ports:
-      - "3000:80"
-
   db:
     image: postgres:17
+    container_name: match-me-db-1
     environment:
       POSTGRES_DB: matchme
       POSTGRES_USER: postgres
@@ -27,7 +11,41 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./matchme-backend
+    container_name: matchme-backend
+    ports:
+      - "9090:9090"
+    depends_on:
+      - db
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    volumes:
+      - ./user-photos:/app/user-photos
+
+  chat-backend:
+    build: ./matchme-frontend/chat-backend
+    container_name: matchme-chat-backend
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      JWT_SECRET: "rvdCGSK96ptEGhoV+F9V5Mf4NBAPUKY4ub+pllPuBdY="
+      FRONTEND_URL: http://localhost:3000
+    volumes:
+      - ./matchme-frontend/chat-backend:/app
+      - /app/node_modules
+
+  frontend:
+    build: ./matchme-frontend
+    container_name: matchme-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+      - chat-backend
 
 volumes:
-  pgdata:
+  postgres_data:

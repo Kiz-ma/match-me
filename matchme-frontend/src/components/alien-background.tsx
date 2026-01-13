@@ -20,10 +20,10 @@ function AlienBackground() {
           left: 0,
           right: 0,
           bottom: 0,
-          backgroundImage: "url(/images/match-me-background.png)",
+          backgroundImage: "url(/images/match-me-background.gif)",
           backgroundSize: "cover",
           backgroundPosition: "center",
-          filter: "brightness(0.7) contrast(1.3)", // Brighter now!
+          filter: "brightness(0.7) contrast(1.3)", 
         }}
       >
         {/* Lighter dark overlay */}
