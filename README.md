@@ -16,8 +16,63 @@ The stack is containerized for testing and deployment.
 docker compose up --build
 ```
 - Frontend: http://localhost:3000
-- Backend API: http://localhost:9090
+- Backend REST API: http://localhost:9090/api
+- GraphQL API: http://localhost:9090/graphql
+- GraphQL Playground (GraphiQL): http://localhost:9090/graphiql (Developer Mode Only)
 - Database: PostgreSQL on port 5432
+
+---
+
+## GraphQL: Efficiency for Mobile
+
+MATCH-ME now includes a robust GraphQL API designed to minimize data usage and request count for mobile clients.
+
+### 1. Developer Mode
+To access the **GraphiQL Playground**, start the backend with the `-d` flag:
+```bash
+mvn spring-boot:run -Dspring-boot.run.arguments="-d"
+```
+Or if running the JAR directly:
+```bash
+java -jar matchme-backend.jar -d
+```
+
+### 2. Standard Queries
+- `me`: Get current user details.
+- `recommendations`: Get your recommendation feed.
+- `connections`: Get your accepted connections.
+- `user(id)`, `bio(id)`, `profile(id)`: Independent resource queries.
+
+### 3. Unified Mobile Query Example
+Fetch everything needed for a recommendation card in one request:
+```graphql
+{
+  recommendations {
+    name
+    profilePicture
+    bio {
+      interests
+      favoriteMovies
+    }
+    profile {
+      bio
+      location
+    }
+  }
+}
+```
+
+### 4. Real-Time Subscriptions
+MATCH-ME supports GraphQL subscriptions for instant message updates:
+```graphql
+subscription {
+  newMessage(userId: 1) {
+    content
+    senderId
+    timestamp
+  }
+}
+```
 
 ---
 

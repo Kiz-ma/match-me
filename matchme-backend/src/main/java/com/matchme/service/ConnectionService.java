@@ -22,10 +22,7 @@ public class ConnectionService {
     private final UserRepository userRepository;
     private final ChatMessageService chatMessageService;
 
-    /**
-     * Retrieves all User entities that the current user has a 'ACCEPTED' status
-     * with.
-     */
+    // Retrieves all User entities that the current user has a 'ACCEPTED' status with.
     @Transactional
     public List<User> getConnectedUsers(Long currentUserId) {
         // Find all connections where user is A or B and status is ACCEPTED

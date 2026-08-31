@@ -27,7 +27,7 @@ public class UserDetailsImpl implements UserDetails {
 
     @Override
     public String getUsername() {
-        return user.getEmail(); // or whatever field you use to login
+        return user.getEmail();
     }
     public Long getUserId() {
         return user.getId();

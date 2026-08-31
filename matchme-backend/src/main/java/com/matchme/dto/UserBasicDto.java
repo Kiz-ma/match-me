@@ -9,7 +9,7 @@ import lombok.Setter;
 @Builder
 public class UserBasicDto {
     private Long id;
-    private String name; // First + Last or Username
+    private String name;
     private String profilePictureUrl;
     private String profileLink;
     private boolean isOnline;

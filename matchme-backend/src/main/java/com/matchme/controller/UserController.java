@@ -43,8 +43,6 @@ public class UserController {
         return ResponseEntity.ok().body(Map.of("message", "User registered successfully"));
     }
 
-    // --- /me Endpoints ---
-
     @GetMapping("/me")
     public ResponseEntity<UserResponseDto> getMe(@AuthenticationPrincipal UserDetailsImpl userDetails) {
         User user = getUser(userDetails);
@@ -63,8 +61,6 @@ public class UserController {
         User user = getUser(userDetails);
         return ResponseEntity.ok(toBioDto(user));
     }
-
-    // --- /users/{id} Endpoints ---
 
     @GetMapping("/users/{id}")
     public ResponseEntity<UserBasicDto> getUserBasic(
@@ -94,8 +90,6 @@ public class UserController {
         return ResponseEntity.ok(toBioDto(targetUser));
     }
 
-    // --- Updates ---
-
     @PatchMapping(value = "/me", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> updateMyProfile(
             @RequestPart("data") UserProfileUpdateDto dto,
@@ -104,12 +98,9 @@ public class UserController {
 
         User currentUser = getUser(userDetails);
         User updated = userService.updateUserProfile(currentUser.getId(), dto, image);
-        // Returning full DTO for now as confirmation, or could return specific parts
         return ResponseEntity
                 .ok(new UserResponseDto(updated.getUserProfile(), updated.getUserPreferences(), updated.getEmail()));
     }
-
-    // --- Helpers ---
 
     private User getUser(UserDetailsImpl userDetails) {
         if (userDetails == null)
@@ -118,11 +109,6 @@ public class UserController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
-    /**
-     * Checks if the authenticated user is allowed to view the target user.
-     * Returns the target User entity if allowed, otherwise throws 404 (to hide
-     * existence/block status).
-     */
     private User checkAccess(UserDetailsImpl userDetails, Long targetId) {
         if (userDetails == null)
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
@@ -139,15 +125,6 @@ public class UserController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         // 3. Check permissions
-        // Allowed if:
-        // - Connected (Connection exists)
-        // - Connection Request Pending (Connection exists)
-        // - Recommended (Hard to prove strictly, but we can assume if no negative
-        // interaction exists and they are not blocked)
-        // For now, strict check: Must have some relation OR be "discoverable".
-        // "Profiles are viewable... only if: They are recommended, There is an
-        // outstanding connection request, They are connected"
-
         // Check Connection Table
         User currentUser = userService.findById(currentUserId).orElseThrow();
         Optional<Connection> connection = connectionRepository.findConnectionBetweenUsers(currentUser, targetUser);

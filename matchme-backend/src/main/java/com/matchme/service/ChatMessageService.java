@@ -56,9 +56,6 @@ public class ChatMessageService {
 
         @Transactional
         public void sendSystemMessage(Long senderId, Long recipientId, String content) {
-                // System message usually comes from a "system" user, but if we don't have one,
-                // we can use the sender as the source or a special ID if the DB allows.
-                // For now, let's assume it comes from the sender to initiate the thread.
                 try {
                         User sender = userRepository.findById(senderId).orElseThrow();
                         User recipient = userRepository.findById(recipientId).orElseThrow();
@@ -96,10 +93,7 @@ public class ChatMessageService {
                                         user, partner, PageRequest.of(0, 1));
 
                         String content = "New Connection";
-                        LocalDateTime timestamp = LocalDateTime.MIN; // push to bottom? or top?
-                        // If new match, maybe push to top?
-                        // Let's us creation date of connection? We don't have it handy.
-                        // Let's use MIN for now, so active chats are top.
+                        LocalDateTime timestamp = LocalDateTime.MIN;
 
                         if (lastMsgPage.hasContent()) {
                                 ChatMessage lastMsg = lastMsgPage.getContent().get(0);

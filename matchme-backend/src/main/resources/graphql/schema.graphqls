@@ -1,0 +1,52 @@
+type Query {
+    user(id: ID!): User
+    bio(id: ID!): Bio
+    profile(id: ID!): Profile
+    me: User
+    myBio: Bio
+    myProfile: Profile
+    recommendations: [User]
+    connections: [User]
+}
+
+type User {
+    id: ID!
+    username: String!
+    email: String
+    name: String
+    profilePicture: String
+    isOnline: Boolean
+    lastSeen: String
+    bio: Bio
+    profile: Profile
+}
+
+type Bio {
+    id: ID!
+    interests: [String]
+    favoriteMovies: [Int]
+    favoriteGenres: [String]
+    user: User
+}
+
+type Profile {
+    id: ID!
+    firstName: String
+    lastName: String
+    bio: String
+    location: String
+    profilePictureUrl: String
+    user: User
+}
+
+type Subscription {
+    newMessage(userId: ID!): ChatMessage
+}
+
+type ChatMessage {
+    id: ID!
+    content: String
+    senderId: ID
+    recipientId: ID
+    timestamp: String
+}

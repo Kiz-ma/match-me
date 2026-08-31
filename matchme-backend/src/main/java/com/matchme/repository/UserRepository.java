@@ -1,7 +1,6 @@
 package com.matchme.repository;
 
 import com.matchme.entity.User;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -36,8 +35,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
                         @Param("currentUserId") Long currentUserId,
                         @Param("excludedIds") List<Long> excludedIds);
 
-        // This custom query ensures the related UserProfile is loaded in the same
-        // transaction
         @Query("SELECT u FROM User u LEFT JOIN FETCH u.userProfile WHERE u.id IN :ids")
         List<User> findAllByIdsEagerly(@Param("ids") List<Long> ids);
 }

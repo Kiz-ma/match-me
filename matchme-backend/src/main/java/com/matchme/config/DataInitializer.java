@@ -45,33 +45,21 @@ public class DataInitializer implements CommandLineRunner {
 
         // REAL TMDB IDs so your frontend actually shows posters!
         private static final List<Long> MOVIE_IDS = List.of(
-                        550L, 155L, 680L, 424L, 13L, 603L, 157336L, 27205L, 12L, 11L, // Matrix, Dark Knight,
-                                                                                      // Interstellar, etc.
-                        120L, 121L, 122L, 597L, 8587L, 238L, 278L, 671L, 672L, 673L, // LOTR, Titanic, Lion King,
-                                                                                     // Godfather
-                        299536L, 299534L, 389L, 19995L, 24428L, 99861L, 283995L, 354912L // Avengers, Avatar, Coco
+                        550L, 155L, 680L, 424L, 13L, 603L, 157336L, 27205L, 12L, 11L,
+                        120L, 121L, 122L, 597L, 8587L, 238L, 278L, 671L, 672L, 673L,
+                        299536L, 299534L, 389L, 19995L, 24428L, 99861L, 283995L, 354912L
         );
 
         // REAL TMDB IDs for Actors
         private static final List<Long> ACTOR_IDS = List.of(
-                        287L, 1158L, 3896L, 1204L, 31L, 103L, 2227L, 1283L, // Brad Pitt, Al Pacino, Liam Neeson, Julia
-                                                                            // Roberts, Tom Hanks, Mark Hamill,
-                                                                            // Harrison Ford, Helena Bonham Carter
-                        139L, 204L, 500L, 192L, 62L, 73421L, 11701L, 1373737L // Uma Thurman, Clint Eastwood, Tom
-                                                                              // Cruise, Morgan Freeman, Bruce Willis,
-                                                                              // Paul Walker, Angelina Jolie, Robert
-                                                                              // Downey Jr.
+                        287L, 1158L, 3896L, 1204L, 31L, 103L, 2227L, 1283L,
+                        139L, 204L, 500L, 192L, 62L, 73421L, 11701L, 1373737L
         );
 
         // REAL TMDB IDs for Directors
         private static final List<Long> DIRECTOR_IDS = List.of(
-                        138L, 1032L, 5655L, 216L, 1L, 108L, 1223L, 488L, // Quentin Tarantino, Martin Scorsese, Wes
-                                                                         // Anderson, Michael Bay, George Lucas, Steven
-                                                                         // Spielberg, Tim Burton, Christopher Nolan
-                        2636L, 7467L, 578L, 510L, 12453L, 24L, 3331L, 1226L // Alfred Hitchcock, David Fincher, Ridley
-                                                                            // Scott, James Cameron, Stanley Kubrick,
-                                                                            // Robert Zemeckis, Sofia Coppola, Woody
-                                                                            // Allen
+                        138L, 1032L, 5655L, 216L, 1L, 108L, 1223L, 488L,
+                        2636L, 7467L, 578L, 510L, 12453L, 24L, 3331L, 1226L
         );
 
         // Random Bios to make the UI look populated
@@ -85,7 +73,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Popcorn is my love language.",
                         "Looking for the plot twist in my life.");
 
-        private static final int NUM_RANDOM_USERS = 96; // Generate 96 users to reach 100 total
+        private static final int NUM_RANDOM_USERS = 100;
 
         @Override
         @Transactional
@@ -171,21 +159,7 @@ public class DataInitializer implements CommandLineRunner {
                 List<Long> finalDisMovies = fillRest(disMovies, MOVIE_IDS, 5, finalFavMovies);
 
                 List<Long> finalFavActors = getRandomSubset(ACTOR_IDS, 5);
-                List<Long> finalDisActors = getRandomSubsetExcluding(ACTOR_IDS, 3, finalFavActors); // Actors can be 3
-                                                                                                    // for now, or 5?
-                                                                                                    // User said "those
-                                                                                                    // both being 5 out
-                                                                                                    // of 5" likely
-                                                                                                    // referring to
-                                                                                                    // movies/actors.
-                                                                                                    // Let's aim for 5/5
-                                                                                                    // for actors too to
-                                                                                                    // be
-                                                                                                    // safe/consistent?
-                                                                                                    // The UI implies 5.
-                // Re-reading: "You can't create a profile without those both being 5 out of 5".
-                // Usually refers to Step2Movies and Step3Actors.
-                // Let's upgrade Actors to 5/5 as well for safety.
+                List<Long> finalDisActors = getRandomSubsetExcluding(ACTOR_IDS, 3, finalFavActors);
 
                 finalFavActors = getRandomSubset(ACTOR_IDS, 5);
                 finalDisActors = getRandomSubsetExcluding(ACTOR_IDS, 5, finalFavActors);
@@ -259,9 +233,7 @@ public class DataInitializer implements CommandLineRunner {
                                 .user(user)
                                 .location(profile.getLocation())
                                 .favoriteGenres(getRandomSubset(GENRES, 5))
-                                .dislikedGenres(getRandomSubset(GENRES, 5)) // Actually this might overlap? Fixing
-                                                                            // genres too just in case
-                                // For genres:
+                                .dislikedGenres(getRandomSubset(GENRES, 5))
                                 .favoriteMovies(favMovies)
                                 .dislikedMovies(disMovies)
                                 .favoriteDecades(getRandomSubset(DECADES, 3))
@@ -276,7 +248,7 @@ public class DataInitializer implements CommandLineRunner {
                 List<String> shuffledGenres = new ArrayList<>(GENRES);
                 Collections.shuffle(shuffledGenres, RANDOM);
                 prefs.setFavoriteGenres(shuffledGenres.subList(0, 5));
-                prefs.setDislikedGenres(shuffledGenres.subList(5, Math.min(8, shuffledGenres.size()))); // 3 dislikes
+                prefs.setDislikedGenres(shuffledGenres.subList(5, Math.min(8, shuffledGenres.size())));
 
                 user.setUserPreferences(prefs);
                 this.userPreferencesRepository.save(prefs);

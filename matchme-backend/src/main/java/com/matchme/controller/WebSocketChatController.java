@@ -36,7 +36,6 @@ public class WebSocketChatController {
         }
 
         try {
-            // Debug: List all connected users
             int userCount = userRegistry.getUserCount();
             log.info("--- Connected Users Audit (Total: {}) ---", userCount);
             for (SimpUser u : userRegistry.getUsers()) {
